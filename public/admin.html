@@ -260,27 +260,79 @@
 
         <!-- TAB 3: SERVICIOS Y EQUIPO -->
         <div class="admin-stack" data-panel="catalogo" hidden>
-          <div class="admin-card">
-            <div class="admin-card__head">
-              <h2>Catálogo de Servicios</h2>
+          <div class="admin-split">
+            <div class="admin-card">
+              <div class="admin-card__head">
+                <h2>Agregar Nuevo Servicio</h2>
+              </div>
+              <form id="servicio-create-form" class="admin-form-stack">
+                <div class="field-group">
+                  <label class="field-label" for="nuevo-servicio-nombre">Título / Nombre del servicio</label>
+                  <input class="field-control" type="text" id="nuevo-servicio-nombre" placeholder="Ej. Ritual VIP Barba" required />
+                </div>
+                <div class="admin-form-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="nuevo-servicio-duracion">Duración (min)</label>
+                    <input class="field-control" type="number" id="nuevo-servicio-duracion" min="15" max="240" value="45" required />
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="nuevo-servicio-precio">Precio (S/)</label>
+                    <input class="field-control" type="number" id="nuevo-servicio-precio" step="0.50" min="1" value="40.00" required />
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="nuevo-servicio-corta">Descripción corta</label>
+                  <input class="field-control" type="text" id="nuevo-servicio-corta" maxlength="200" placeholder="Resumen breve del servicio" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="nuevo-servicio-detalle">Descripción detallada (modal + DETALLES)</label>
+                  <textarea class="field-control" id="nuevo-servicio-detalle" placeholder="Qué incluye exactamente este servicio..." required></textarea>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="nuevo-servicio-imagen">Imagen circular del servicio</label>
+                  <div class="preview-row">
+                    <img id="nuevo-servicio-preview" class="thumb-circle" src="img/servicio-corte.jpg" alt="Vista previa del servicio" />
+                    <input class="field-control" type="file" id="nuevo-servicio-imagen" accept="image/png,image/jpeg,image/webp" style="padding-top: 9px" />
+                  </div>
+                </div>
+                <div class="agenda-status" id="nuevo-servicio-status" aria-live="polite"></div>
+                <button type="submit" class="btn-sm btn-sm--gold">Agregar servicio</button>
+              </form>
             </div>
-            <div class="agenda-status" id="servicios-admin-status" aria-live="polite"></div>
-            <div class="admin-list" id="servicios-admin-list"></div>
+
+            <div class="admin-card">
+              <div class="admin-card__head">
+                <h2>Catálogo de Servicios (Editar / Eliminar)</h2>
+              </div>
+              <div class="agenda-status" id="servicios-admin-status" aria-live="polite"></div>
+              <div class="admin-list" id="servicios-admin-list"></div>
+            </div>
           </div>
 
           <div class="admin-split">
             <div class="admin-card">
               <div class="admin-card__head">
-                <h2>Agregar Barbero</h2>
+                <h2>Agregar Barbero y Especialidades</h2>
               </div>
               <form id="barbero-form" class="admin-form-stack">
                 <div class="field-group">
-                  <label class="field-label" for="barbero-nombre">Nombre</label>
-                  <input class="field-control" type="text" id="barbero-nombre" required />
+                  <label class="field-label" for="barbero-nombre">Nombre completo</label>
+                  <input class="field-control" type="text" id="barbero-nombre" placeholder="Ej. Andrés Torres" required />
                 </div>
                 <div class="field-group">
-                  <label class="field-label" for="barbero-especialidad">Especialidad</label>
-                  <input class="field-control" type="text" id="barbero-especialidad" required />
+                  <label class="field-label" for="barbero-especialidad">Especialidad asignada</label>
+                  <input class="field-control" type="text" id="barbero-especialidad" placeholder="Elige una de abajo o escribe una nueva" required />
+                </div>
+                <div class="field-group">
+                  <span class="field-label">Especialidades disponibles (clic para seleccionar)</span>
+                  <div class="specialty-chips" id="especialidades-chips"></div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="nueva-especialidad-input">Agregar nueva especialidad</label>
+                  <div class="inline-add-row">
+                    <input class="field-control" type="text" id="nueva-especialidad-input" placeholder="Ej. Perfilado de Cejas y Navaja" />
+                    <button type="button" class="btn-sm" id="btn-agregar-especialidad">+ Agregar</button>
+                  </div>
                 </div>
                 <div class="agenda-status" id="barbero-status" aria-live="polite"></div>
                 <button type="submit" class="btn-sm btn-sm--gold">Guardar barbero</button>
@@ -291,6 +343,7 @@
               <div class="admin-card__head">
                 <h2>Equipo del Estudio</h2>
               </div>
+              <div class="agenda-status" id="barberos-list-status" aria-live="polite"></div>
               <div class="admin-list" id="barberos-admin-list"></div>
             </div>
           </div>
@@ -305,15 +358,22 @@
             <form id="testimonio-form" class="admin-form-stack">
               <div class="field-group">
                 <label class="field-label" for="testimonio-nombre">Nombre del cliente</label>
-                <input class="field-control" type="text" id="testimonio-nombre" required />
+                <input class="field-control" type="text" id="testimonio-nombre" placeholder="Ej. Carlos" required />
               </div>
               <div class="field-group">
-                <label class="field-label" for="testimonio-edad">Edad</label>
-                <input class="field-control" type="number" id="testimonio-edad" min="15" max="99" required />
+                <label class="field-label" for="testimonio-edad">Edad (15 - 99)</label>
+                <input class="field-control" type="number" id="testimonio-edad" min="15" max="99" placeholder="Ej. 29" required />
               </div>
               <div class="field-group">
                 <label class="field-label" for="testimonio-comentario">Comentario</label>
-                <input class="field-control" type="text" id="testimonio-comentario" maxlength="255" required />
+                <textarea class="field-control" id="testimonio-comentario" maxlength="255" placeholder="Ej. Excelente atención y corte impecable" required></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="testimonio-imagen">Foto del cliente (opcional)</label>
+                <div class="preview-row">
+                  <img id="testimonio-preview" class="thumb-square" src="img/testimonio-pedro.jpg" alt="Vista previa testimonio" />
+                  <input class="field-control" type="file" id="testimonio-imagen" accept="image/png,image/jpeg,image/webp" style="padding-top: 9px" />
+                </div>
               </div>
               <div class="agenda-status" id="testimonio-status" aria-live="polite"></div>
               <button type="submit" class="btn-sm btn-sm--gold">Publicar testimonio</button>

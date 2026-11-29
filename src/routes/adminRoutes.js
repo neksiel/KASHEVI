@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const adminRepo = require('../repositories/adminRepository');
@@ -216,12 +218,107 @@ router.delete(
   })
 );
 
+// --- SUBIDA DE IMÁGENES ---
+const ALLOWED_MIME_EXT = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+};
+
+router.post(
+  '/upload',
+  asyncHandler(async (req, res) => {
+    const dataUrl = typeof req.body?.dataUrl === 'string' ? req.body.dataUrl : '';
+    const match = dataUrl.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+    if (!match) {
+      throw new AppError(400, 'Formato de imagen inválido. Usa JPG, PNG o WEBP.');
+    }
+
+    const mime = match[1].toLowerCase();
+    const ext = ALLOWED_MIME_EXT[mime];
+    const buffer = Buffer.from(match[2], 'base64');
+    if (buffer.length === 0 || buffer.length > 4 * 1024 * 1024) {
+      throw new AppError(400, 'La imagen debe pesar menos de 4 MB.');
+    }
+
+    const rawName = typeof req.body?.filename === 'string' ? req.body.filename : 'archivo';
+    const baseSlug =
+      path
+        .basename(rawName, path.extname(rawName))
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 32) || 'img';
+
+    const fileName = `${Date.now()}-${baseSlug}.${ext}`;
+    const uploadDir = path.join(__dirname, '..', '..', 'public', 'img', 'uploads');
+    fs.mkdirSync(uploadDir, { recursive: true });
+    fs.writeFileSync(path.join(uploadDir, fileName), buffer);
+
+    res.status(201).json({
+      ok: true,
+      data: {
+        url: `img/uploads/${fileName}`,
+      },
+    });
+  })
+);
+
 // --- SERVICIOS ---
 router.get(
   '/servicios',
   asyncHandler(async (_req, res) => {
     const servicios = await catalogoRepo.listAllServiciosAdmin();
     res.json({ ok: true, data: servicios });
+  })
+);
+
+router.post(
+  '/servicios',
+  asyncHandler(async (req, res) => {
+    const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : '';
+    const descripcionCorta = typeof req.body?.descripcion_corta === 'string' ? req.body.descripcion_corta.trim() : '';
+    const descripcionDetalle = typeof req.body?.descripcion_detalle === 'string' ? req.body.descripcion_detalle.trim() : '';
+    const duracionMin = Number(req.body?.duracion_min);
+    const precio = Number(req.body?.precio);
+    const imagenUrl =
+      typeof req.body?.imagen_url === 'string' && req.body.imagen_url.trim()
+        ? req.body.imagen_url.trim()
+        : 'img/servicio-corte.jpg';
+    const activo = req.body?.activo === undefined ? true : Boolean(req.body.activo);
+
+    if (nombre.length < 3 || descripcionCorta.length < 5 || descripcionDetalle.length < 5) {
+      throw new AppError(400, 'Completa nombre, descripción corta y detalle del servicio.');
+    }
+    if (!Number.isInteger(duracionMin) || duracionMin < 15 || duracionMin > 240) {
+      throw new AppError(400, 'La duración debe estar entre 15 y 240 minutos.');
+    }
+    if (!Number.isFinite(precio) || precio <= 0) {
+      throw new AppError(400, 'El precio debe ser mayor a 0.');
+    }
+
+    const baseSlug =
+      nombre
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 42) || 'servicio';
+    const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+
+    const created = await catalogoRepo.createServicioAdmin({
+      slug,
+      nombre,
+      descripcionCorta,
+      descripcionDetalle,
+      duracionMin,
+      precio,
+      imagenUrl,
+      activo,
+    });
+    res.status(201).json({ ok: true, data: created });
   })
 );
 
@@ -238,6 +335,10 @@ router.patch(
     const descripcionDetalle = typeof req.body?.descripcion_detalle === 'string' ? req.body.descripcion_detalle.trim() : '';
     const duracionMin = Number(req.body?.duracion_min);
     const precio = Number(req.body?.precio);
+    const imagenUrl =
+      typeof req.body?.imagen_url === 'string' && req.body.imagen_url.trim()
+        ? req.body.imagen_url.trim()
+        : null;
     const activo = Boolean(req.body?.activo);
 
     if (nombre.length < 3 || descripcionCorta.length < 5 || descripcionDetalle.length < 5) {
@@ -256,12 +357,38 @@ router.patch(
       descripcionDetalle,
       duracionMin,
       precio,
+      imagenUrl,
       activo,
     });
     if (!updated) {
       throw new AppError(404, 'Servicio no encontrado.');
     }
     res.json({ ok: true, data: updated });
+  })
+);
+
+router.delete(
+  '/servicios/:id',
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, 'ID de servicio inválido.');
+    }
+    try {
+      const deleted = await catalogoRepo.deleteServicioAdmin(id);
+      if (!deleted) {
+        throw new AppError(404, 'Servicio no encontrado.');
+      }
+      res.json({ ok: true, message: 'Servicio eliminado.' });
+    } catch (err) {
+      if (err && err.code === 'ER_ROW_IS_REFERENCED_2') {
+        throw new AppError(
+          409,
+          'No se puede eliminar porque tiene citas asociadas. Puedes desmarcar "Activo" para ocultarlo.'
+        );
+      }
+      throw err;
+    }
   })
 );
 
@@ -308,6 +435,31 @@ router.patch(
   })
 );
 
+router.delete(
+  '/barberos/:id',
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, 'ID de barbero inválido.');
+    }
+    try {
+      const deleted = await catalogoRepo.deleteBarberoAdmin(id);
+      if (!deleted) {
+        throw new AppError(404, 'Barbero no encontrado.');
+      }
+      res.json({ ok: true, message: 'Barbero eliminado.' });
+    } catch (err) {
+      if (err && err.code === 'ER_ROW_IS_REFERENCED_2') {
+        throw new AppError(
+          409,
+          'No se puede eliminar porque tiene citas registradas. Usa "Desactivar" en su lugar.'
+        );
+      }
+      throw err;
+    }
+  })
+);
+
 // --- TESTIMONIOS ---
 router.get(
   '/testimonios',
@@ -323,10 +475,19 @@ router.post(
     const clienteNombre = typeof req.body?.cliente_nombre === 'string' ? req.body.cliente_nombre.trim() : '';
     const edad = Number(req.body?.edad);
     const comentario = typeof req.body?.comentario === 'string' ? req.body.comentario.trim() : '';
+    const fotoUrl =
+      typeof req.body?.foto_url === 'string' && req.body.foto_url.trim()
+        ? req.body.foto_url.trim()
+        : 'img/testimonio-pedro.jpg';
     if (clienteNombre.length < 2 || !Number.isInteger(edad) || edad < 15 || edad > 99 || comentario.length < 4) {
       throw new AppError(400, 'Ingresa nombre, edad válida (15-99) y comentario.');
     }
-    const created = await catalogoRepo.createTestimonioAdmin({ clienteNombre, edad, comentario });
+    const created = await catalogoRepo.createTestimonioAdmin({
+      clienteNombre,
+      edad,
+      comentario,
+      fotoUrl,
+    });
     res.status(201).json({ ok: true, data: created });
   })
 );

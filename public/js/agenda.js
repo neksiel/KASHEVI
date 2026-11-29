@@ -72,6 +72,7 @@ function setupAgenda() {
     const servicioId = servicioSelect.value;
     const fecha = fechaInput.value;
     const barberoId = barberoSelect.value;
+    const prevHora = horaSelect.value;
 
     horaSelect.disabled = true;
     horaSelect.replaceChildren(new Option('Consultando horarios...', ''));
@@ -93,6 +94,7 @@ function setupAgenda() {
       }
 
       horaSelect.replaceChildren(new Option('Elige una hora...', ''));
+      let prevHoraDisponible = false;
       data.slots.forEach((slot) => {
         const cuposLabel =
           slot.cupos_disponibles === 1
@@ -101,12 +103,27 @@ function setupAgenda() {
         horaSelect.appendChild(
           new Option(`${slot.hora} (${cuposLabel})`, slot.hora)
         );
+        if (slot.hora === prevHora) {
+          prevHoraDisponible = true;
+        }
       });
+
+      if (prevHora && prevHoraDisponible) {
+        horaSelect.value = prevHora;
+      }
+
       horaSelect.disabled = false;
-      setStatus(
-        `${data.slots.length} horarios disponibles para ${data.servicio.nombre}.`,
-        'success'
-      );
+      if (prevHora && !prevHoraDisponible) {
+        setStatus(
+          `El horario ${prevHora} no está disponible para ese barbero; elige otro turno.`,
+          'warning'
+        );
+      } else {
+        setStatus(
+          `${data.slots.length} horarios disponibles para ${data.servicio.nombre}.`,
+          'success'
+        );
+      }
     } catch (err) {
       horaSelect.replaceChildren(new Option('Error al cargar horarios', ''));
       setStatus(err.message, 'error');

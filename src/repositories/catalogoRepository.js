@@ -19,12 +19,52 @@ async function listAllServiciosAdmin() {
   return rows;
 }
 
-async function updateServicioAdmin(id, { nombre, descripcionCorta, descripcionDetalle, duracionMin, precio, activo }) {
+async function createServicioAdmin({
+  slug,
+  nombre,
+  descripcionCorta,
+  descripcionDetalle,
+  duracionMin,
+  precio,
+  imagenUrl = 'img/servicio-corte.jpg',
+  activo = true,
+}) {
   const [result] = await pool.query(
-    `UPDATE servicios
-     SET nombre = ?, descripcion_corta = ?, descripcion_detalle = ?, duracion_min = ?, precio = ?, activo = ?
-     WHERE id = ?`,
-    [nombre, descripcionCorta, descripcionDetalle, duracionMin, precio, activo ? 1 : 0, id]
+    `INSERT INTO servicios
+      (slug, nombre, descripcion_corta, descripcion_detalle, duracion_min, precio, imagen_url, activo)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [slug, nombre, descripcionCorta, descripcionDetalle, duracionMin, precio, imagenUrl, activo ? 1 : 0]
+  );
+  const [rows] = await pool.query(
+    `SELECT id, slug, nombre, descripcion_corta, descripcion_detalle, duracion_min, precio, imagen_url, activo
+     FROM servicios WHERE id = ? LIMIT 1`,
+    [result.insertId]
+  );
+  return rows[0];
+}
+
+async function updateServicioAdmin(
+  id,
+  { nombre, descripcionCorta, descripcionDetalle, duracionMin, precio, imagenUrl = null, activo }
+) {
+  const fields = [
+    'nombre = ?',
+    'descripcion_corta = ?',
+    'descripcion_detalle = ?',
+    'duracion_min = ?',
+    'precio = ?',
+    'activo = ?',
+  ];
+  const params = [nombre, descripcionCorta, descripcionDetalle, duracionMin, precio, activo ? 1 : 0];
+  if (imagenUrl) {
+    fields.push('imagen_url = ?');
+    params.push(imagenUrl);
+  }
+  params.push(id);
+
+  const [result] = await pool.query(
+    `UPDATE servicios SET ${fields.join(', ')} WHERE id = ?`,
+    params
   );
   if (result.affectedRows === 0) return null;
   const [rows] = await pool.query(
@@ -33,6 +73,11 @@ async function updateServicioAdmin(id, { nombre, descripcionCorta, descripcionDe
     [id]
   );
   return rows[0];
+}
+
+async function deleteServicioAdmin(id) {
+  const [result] = await pool.query(`DELETE FROM servicios WHERE id = ?`, [id]);
+  return result.affectedRows > 0;
 }
 
 async function getServicioById(id, conn = pool) {
@@ -90,6 +135,11 @@ async function updateBarberoAdmin(id, { nombre, especialidad, activo }) {
     [id]
   );
   return rows[0];
+}
+
+async function deleteBarberoAdmin(id) {
+  const [result] = await pool.query(`DELETE FROM barberos WHERE id = ?`, [id]);
+  return result.affectedRows > 0;
 }
 
 async function getBarberoById(id, conn = pool) {
@@ -158,12 +208,15 @@ async function deleteTestimonioAdmin(id) {
 module.exports = {
   getActiveServicios,
   listAllServiciosAdmin,
+  createServicioAdmin,
   updateServicioAdmin,
+  deleteServicioAdmin,
   getServicioById,
   getActiveBarberos,
   listAllBarberosAdmin,
   createBarberoAdmin,
   updateBarberoAdmin,
+  deleteBarberoAdmin,
   getBarberoById,
   getVisibleTestimonios,
   listAllTestimoniosAdmin,

@@ -1,10 +1,11 @@
 async function requestJson(url, options = {}) {
+  const { headers: customHeaders = {}, ...restOptions } = options;
   const response = await fetch(url, {
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
+      ...customHeaders,
     },
-    ...options,
   });
 
   let payload = null;
@@ -22,6 +23,15 @@ async function requestJson(url, options = {}) {
   }
 
   return payload;
+}
+
+export function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo de imagen.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 export const api = {
@@ -48,12 +58,24 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
-  adminRequest: (path, token, options = {}) =>
-    requestJson(path, {
-      ...options,
+  adminRequest: (path, token, options = {}) => {
+    const { headers: customHeaders = {}, ...restOptions } = options;
+    return requestJson(path, {
+      ...restOptions,
       headers: {
         Authorization: `Bearer ${token}`,
-        ...(options.headers || {}),
+        ...customHeaders,
       },
-    }),
+    });
+  },
+  adminUploadImage: async (file, token) => {
+    const dataUrl = await fileToDataUrl(file);
+    return api.adminRequest('/api/admin/upload', token, {
+      method: 'POST',
+      body: JSON.stringify({
+        filename: file.name || 'imagen.jpg',
+        dataUrl,
+      }),
+    });
+  },
 };

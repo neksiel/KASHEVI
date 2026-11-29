@@ -1,6 +1,12 @@
 import { api } from './api.js';
 
 const TOKEN_STORAGE_KEY = 'kashevi_admin_token';
+const BASE_ESPECIALIDADES = [
+  'Fade Moderno y Texturizado',
+  'Corte Clásico a Tijera y Estilismo',
+  'Colorimetría y Tintes',
+  'Diseño de Barba y Ritual Facial',
+];
 
 function getTodayDateString() {
   const now = new Date();
@@ -10,10 +16,45 @@ function getTodayDateString() {
   return `${y}-${m}-${d}`;
 }
 
+function getNextBusinessDateString() {
+  const date = new Date();
+  if (date.getDay() === 0) {
+    date.setDate(date.getDate() + 1);
+  }
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function setStatus(el, msg = '', type = '') {
+  if (!el) return;
   el.textContent = msg;
   el.className = 'agenda-status';
   if (type) el.classList.add(`is-${type}`);
+}
+
+function bindImagePreview(fileInput, previewImg) {
+  if (!fileInput || !previewImg) return;
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      previewImg.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function createLabeledField(labelText, controlEl) {
+  const group = document.createElement('div');
+  group.className = 'field-group';
+  const label = document.createElement('label');
+  label.className = 'field-label';
+  label.textContent = labelText;
+  group.append(label, controlEl);
+  return group;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -52,14 +93,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const bloqueoStatus = document.getElementById('bloqueo-status');
   const bloqueosList = document.getElementById('bloqueos-list');
 
+  const servicioCreateForm = document.getElementById('servicio-create-form');
+  const nuevoServicioImgInput = document.getElementById('nuevo-servicio-imagen');
+  const nuevoServicioPreview = document.getElementById('nuevo-servicio-preview');
+  const nuevoServicioStatus = document.getElementById('nuevo-servicio-status');
   const serviciosAdminList = document.getElementById('servicios-admin-list');
   const serviciosAdminStatus = document.getElementById('servicios-admin-status');
+
   const barberosAdminList = document.getElementById('barberos-admin-list');
   const barberoForm = document.getElementById('barbero-form');
+  const barberoEspecialidadInput = document.getElementById('barbero-especialidad');
+  const especialidadesChips = document.getElementById('especialidades-chips');
+  const nuevaEspecialidadInput = document.getElementById('nueva-especialidad-input');
+  const btnAgregarEspecialidad = document.getElementById('btn-agregar-especialidad');
   const barberoStatus = document.getElementById('barbero-status');
+  const barberosListStatus = document.getElementById('barberos-list-status');
 
   const testimoniosAdminList = document.getElementById('testimonios-admin-list');
   const testimonioForm = document.getElementById('testimonio-form');
+  const testimonioImgInput = document.getElementById('testimonio-imagen');
+  const testimonioPreview = document.getElementById('testimonio-preview');
   const testimonioStatus = document.getElementById('testimonio-status');
 
   const usuariosAdminList = document.getElementById('usuarios-admin-list');
@@ -80,11 +133,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const manualCitaStatus = document.getElementById('manual-cita-status');
 
   let authToken = localStorage.getItem(TOKEN_STORAGE_KEY) || '';
-  // Por defecto muestra TODAS las citas registradas en la base de datos
+  const especialidadesSet = new Set(BASE_ESPECIALIDADES);
+
   filtroFecha.value = '';
-  bloqueoFecha.value = getTodayDateString();
+  bloqueoFecha.value = getNextBusinessDateString();
   manualFecha.min = getTodayDateString();
-  manualFecha.value = getTodayDateString();
+  manualFecha.value = getNextBusinessDateString();
+
+  bindImagePreview(nuevoServicioImgInput, nuevoServicioPreview);
+  bindImagePreview(testimonioImgInput, testimonioPreview);
 
   function activateTab(tabName) {
     tabs.forEach((t) => t.classList.toggle('is-active', t.dataset.tab === tabName));
@@ -144,6 +201,37 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById(`${prefix}completada`).textContent = String(resumen.completada ?? 0);
     document.getElementById(`${prefix}cancelada`).textContent = String(resumen.cancelada ?? 0);
   }
+
+  function renderEspecialidadesChips() {
+    especialidadesChips.replaceChildren();
+    const currentVal = barberoEspecialidadInput.value.trim();
+
+    especialidadesSet.forEach((esp) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'specialty-chip';
+      if (currentVal === esp) chip.classList.add('is-selected');
+      chip.textContent = esp;
+      chip.addEventListener('click', () => {
+        barberoEspecialidadInput.value = esp;
+        renderEspecialidadesChips();
+      });
+      especialidadesChips.appendChild(chip);
+    });
+  }
+
+  btnAgregarEspecialidad.addEventListener('click', () => {
+    const nueva = nuevaEspecialidadInput.value.trim();
+    if (nueva.length < 3) {
+      setStatus(barberoStatus, 'Escribe una especialidad (mínimo 3 caracteres).', 'error');
+      return;
+    }
+    especialidadesSet.add(nueva);
+    barberoEspecialidadInput.value = nueva;
+    nuevaEspecialidadInput.value = '';
+    setStatus(barberoStatus, `Especialidad "${nueva}" agregada y seleccionada.`, 'success');
+    renderEspecialidadesChips();
+  });
 
   function renderCitasTable({ citas, tbodyEl, statusEl, emptyMessage, showDate = true }) {
     tbodyEl.replaceChildren();
@@ -208,14 +296,16 @@ document.addEventListener('DOMContentLoaded', () => {
         select.appendChild(opt);
       });
       select.addEventListener('change', async () => {
+        const nuevoEstado = select.value;
         try {
           await api.adminRequest(`/api/admin/citas/${cita.id}/estado`, authToken, {
             method: 'PATCH',
-            body: JSON.stringify({ estado: select.value }),
+            body: JSON.stringify({ estado: nuevoEstado }),
           });
-          setStatus(statusEl, `Cita ${cita.codigo_reserva} actualizada a "${select.value}".`, 'success');
+          setStatus(statusEl, `Cita ${cita.codigo_reserva} actualizada a "${nuevoEstado}".`, 'success');
           await refreshBothCitasViews();
         } catch (err) {
+          select.value = cita.estado;
           handleAuthError(err, statusEl);
         }
       });
@@ -324,6 +414,7 @@ document.addEventListener('DOMContentLoaded', () => {
         delBtn.addEventListener('click', async () => {
           try {
             await api.adminRequest(`/api/admin/bloqueos/${b.id}`, authToken, { method: 'DELETE' });
+            setStatus(bloqueoStatus, 'Bloqueo eliminado.', 'success');
             await loadBloqueos();
           } catch (err) {
             handleAuthError(err, bloqueoStatus);
@@ -342,6 +433,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const res = await api.adminRequest('/api/admin/servicios', authToken);
       const servicios = res.data || [];
+      const prevManualServicio = manualServicio.value;
+
       serviciosAdminList.replaceChildren();
       manualServicio.replaceChildren();
 
@@ -352,29 +445,67 @@ document.addEventListener('DOMContentLoaded', () => {
           );
         }
 
-        const row = document.createElement('div');
-        row.className = 'service-edit-card';
+        const card = document.createElement('div');
+        card.className = 'service-edit-card';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'service-edit-card__top';
+
+        const thumb = document.createElement('img');
+        thumb.className = 'thumb-circle';
+        thumb.src = s.imagen_url || 'img/servicio-corte.jpg';
+        thumb.alt = s.nombre;
 
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'inline-input';
         nameInput.value = s.nombre;
-        nameInput.setAttribute('aria-label', `Nombre ${s.nombre}`);
 
         const durInput = document.createElement('input');
         durInput.type = 'number';
-        durInput.className = 'inline-input inline-input--sm';
+        durInput.className = 'inline-input';
         durInput.value = String(s.duracion_min);
         durInput.min = '15';
         durInput.max = '240';
-        durInput.title = 'Duración (min)';
 
         const priceInput = document.createElement('input');
         priceInput.type = 'number';
         priceInput.step = '0.50';
-        priceInput.className = 'inline-input inline-input--sm';
+        priceInput.className = 'inline-input';
         priceInput.value = String(s.precio);
-        priceInput.title = 'Precio (S/)';
+
+        topRow.append(
+          thumb,
+          createLabeledField('Título / Servicio', nameInput),
+          createLabeledField('Duración (min)', durInput),
+          createLabeledField('Precio (S/)', priceInput)
+        );
+
+        const descRow = document.createElement('div');
+        descRow.className = 'service-edit-card__descriptions';
+
+        const cortaInput = document.createElement('input');
+        cortaInput.type = 'text';
+        cortaInput.className = 'inline-input';
+        cortaInput.value = s.descripcion_corta;
+
+        const detalleInput = document.createElement('textarea');
+        detalleInput.className = 'field-control';
+        detalleInput.value = s.descripcion_detalle;
+
+        descRow.append(
+          createLabeledField('Descripción corta', cortaInput),
+          createLabeledField('Descripción detallada (+ DETALLES)', detalleInput)
+        );
+
+        const footerRow = document.createElement('div');
+        footerRow.className = 'service-edit-card__footer';
+
+        const imgUploadInput = document.createElement('input');
+        imgUploadInput.type = 'file';
+        imgUploadInput.accept = 'image/png,image/jpeg,image/webp';
+        imgUploadInput.className = 'inline-input';
+        bindImagePreview(imgUploadInput, thumb);
 
         const activeLabel = document.createElement('label');
         activeLabel.style.display = 'flex';
@@ -384,7 +515,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeCheck = document.createElement('input');
         activeCheck.type = 'checkbox';
         activeCheck.checked = Boolean(s.activo);
-        activeLabel.append(activeCheck, document.createTextNode('Activo'));
+        activeLabel.append(activeCheck, document.createTextNode('Activo en la web'));
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.style.display = 'flex';
+        actionsDiv.style.gap = '0.5rem';
 
         const saveBtn = document.createElement('button');
         saveBtn.type = 'button';
@@ -392,14 +527,22 @@ document.addEventListener('DOMContentLoaded', () => {
         saveBtn.textContent = 'Guardar';
         saveBtn.addEventListener('click', async () => {
           try {
+            let nuevaImagenUrl = null;
+            const file = imgUploadInput.files?.[0];
+            if (file) {
+              setStatus(serviciosAdminStatus, 'Subiendo imagen...', '');
+              const upRes = await api.adminUploadImage(file, authToken);
+              nuevaImagenUrl = upRes.data.url;
+            }
             await api.adminRequest(`/api/admin/servicios/${s.id}`, authToken, {
               method: 'PATCH',
               body: JSON.stringify({
                 nombre: nameInput.value.trim(),
-                descripcion_corta: s.descripcion_corta,
-                descripcion_detalle: s.descripcion_detalle,
+                descripcion_corta: cortaInput.value.trim(),
+                descripcion_detalle: detalleInput.value.trim(),
                 duracion_min: Number(durInput.value),
                 precio: Number(priceInput.value),
+                imagen_url: nuevaImagenUrl,
                 activo: activeCheck.checked,
               }),
             });
@@ -410,9 +553,31 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
 
-        row.append(nameInput, durInput, priceInput, activeLabel, saveBtn);
-        serviciosAdminList.appendChild(row);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger-sm';
+        delBtn.textContent = 'Eliminar';
+        delBtn.addEventListener('click', async () => {
+          if (!window.confirm(`¿Eliminar el servicio "${s.nombre}"?`)) return;
+          try {
+            await api.adminRequest(`/api/admin/servicios/${s.id}`, authToken, { method: 'DELETE' });
+            setStatus(serviciosAdminStatus, `Servicio "${s.nombre}" eliminado.`, 'success');
+            await loadServiciosAdmin();
+          } catch (err) {
+            handleAuthError(err, serviciosAdminStatus);
+          }
+        });
+
+        actionsDiv.append(saveBtn, delBtn);
+        footerRow.append(createLabeledField('Cambiar imagen', imgUploadInput), activeLabel, actionsDiv);
+
+        card.append(topRow, descRow, footerRow);
+        serviciosAdminList.appendChild(card);
       });
+
+      if (prevManualServicio && [...manualServicio.options].some((o) => o.value === prevManualServicio)) {
+        manualServicio.value = prevManualServicio;
+      }
     } catch (err) {
       handleAuthError(err, serviciosAdminStatus);
     }
@@ -425,6 +590,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const prevFiltro = filtroBarbero.value;
       const prevHoyFiltro = hoyFiltroBarbero.value;
+      const prevManualBarbero = manualBarbero.value;
+
       filtroBarbero.replaceChildren(new Option('Todos los talentos', ''));
       hoyFiltroBarbero.replaceChildren(new Option('Todos los talentos', ''));
       bloqueoBarbero.replaceChildren(new Option('Todo el estudio (cierre general)', ''));
@@ -432,6 +599,10 @@ document.addEventListener('DOMContentLoaded', () => {
       barberosAdminList.replaceChildren();
 
       barberos.forEach((b) => {
+        if (b.especialidad) {
+          especialidadesSet.add(b.especialidad.trim());
+        }
+
         filtroBarbero.appendChild(new Option(b.nombre, String(b.id)));
         hoyFiltroBarbero.appendChild(new Option(b.nombre, String(b.id)));
         if (b.activo) {
@@ -439,17 +610,42 @@ document.addEventListener('DOMContentLoaded', () => {
           manualBarbero.appendChild(new Option(b.nombre, String(b.id)));
         }
 
-        const item = document.createElement('div');
-        item.className = 'admin-list-item';
+        const card = document.createElement('div');
+        card.className = 'barbero-edit-card';
 
-        const info = document.createElement('div');
-        const title = document.createElement('strong');
-        title.textContent = b.nombre;
-        const sub = document.createElement('div');
-        sub.style.color = 'var(--text-muted)';
-        sub.style.fontSize = '0.84rem';
-        sub.textContent = b.especialidad;
-        info.append(title, sub);
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'inline-input';
+        nameInput.value = b.nombre;
+
+        const espInput = document.createElement('input');
+        espInput.type = 'text';
+        espInput.className = 'inline-input';
+        espInput.value = b.especialidad;
+
+        const actions = document.createElement('div');
+        actions.className = 'barbero-edit-actions';
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'btn-sm btn-sm--gold';
+        saveBtn.textContent = 'Guardar';
+        saveBtn.addEventListener('click', async () => {
+          try {
+            await api.adminRequest(`/api/admin/barberos/${b.id}`, authToken, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                nombre: nameInput.value.trim(),
+                especialidad: espInput.value.trim(),
+                activo: Boolean(b.activo),
+              }),
+            });
+            setStatus(barberosListStatus, `Barbero "${nameInput.value.trim()}" actualizado.`, 'success');
+            await loadBarberosAdmin();
+          } catch (err) {
+            handleAuthError(err, barberosListStatus);
+          }
+        });
 
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
@@ -460,23 +656,45 @@ document.addEventListener('DOMContentLoaded', () => {
             await api.adminRequest(`/api/admin/barberos/${b.id}`, authToken, {
               method: 'PATCH',
               body: JSON.stringify({
-                nombre: b.nombre,
-                especialidad: b.especialidad,
+                nombre: nameInput.value.trim(),
+                especialidad: espInput.value.trim(),
                 activo: !b.activo,
               }),
             });
             await loadBarberosAdmin();
           } catch (err) {
-            handleAuthError(err, barberoStatus);
+            handleAuthError(err, barberosListStatus);
           }
         });
 
-        item.append(info, toggleBtn);
-        barberosAdminList.appendChild(item);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-danger-sm';
+        delBtn.textContent = 'Eliminar';
+        delBtn.addEventListener('click', async () => {
+          if (!window.confirm(`¿Eliminar al barbero "${b.nombre}"?`)) return;
+          try {
+            await api.adminRequest(`/api/admin/barberos/${b.id}`, authToken, { method: 'DELETE' });
+            setStatus(barberosListStatus, `Barbero "${b.nombre}" eliminado.`, 'success');
+            await loadBarberosAdmin();
+          } catch (err) {
+            handleAuthError(err, barberosListStatus);
+          }
+        });
+
+        actions.append(saveBtn, toggleBtn, delBtn);
+        card.append(
+          createLabeledField('Nombre', nameInput),
+          createLabeledField('Especialidad', espInput),
+          actions
+        );
+        barberosAdminList.appendChild(card);
       });
 
+      renderEspecialidadesChips();
       if (prevFiltro) filtroBarbero.value = prevFiltro;
       if (prevHoyFiltro) hoyFiltroBarbero.value = prevHoyFiltro;
+      if (prevManualBarbero) manualBarbero.value = prevManualBarbero;
     } catch (err) {
       handleAuthError(err, barberoStatus);
     }
@@ -492,6 +710,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = document.createElement('div');
         item.className = 'admin-list-item';
 
+        const leftWrap = document.createElement('div');
+        leftWrap.style.display = 'flex';
+        leftWrap.style.alignItems = 'center';
+        leftWrap.style.gap = '0.85rem';
+
+        const thumb = document.createElement('img');
+        thumb.className = 'thumb-square';
+        thumb.src = t.foto_url || 'img/testimonio-pedro.jpg';
+        thumb.alt = t.cliente_nombre;
+
         const info = document.createElement('div');
         const title = document.createElement('strong');
         title.textContent = `${t.cliente_nombre}, ${t.edad} años`;
@@ -500,6 +728,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sub.style.fontSize = '0.84rem';
         sub.textContent = `“${t.comentario}”`;
         info.append(title, sub);
+
+        leftWrap.append(thumb, info);
 
         const actions = document.createElement('div');
         actions.style.display = 'flex';
@@ -535,7 +765,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         actions.append(visBtn, delBtn);
-        item.append(info, actions);
+        item.append(leftWrap, actions);
         testimoniosAdminList.appendChild(item);
       });
     } catch (err) {
@@ -569,26 +799,62 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function refreshManualSlots() {
-    if (!manualServicio.value || !manualFecha.value) return;
-    manualHora.replaceChildren(new Option('Consultando...', ''));
+    if (!manualServicio.value && manualServicio.options.length > 0) {
+      manualServicio.selectedIndex = 0;
+    }
+    if (!manualFecha.value) {
+      manualFecha.value = getNextBusinessDateString();
+    }
+
+    const prevHora = manualHora.value;
+    manualHora.disabled = true;
+    manualHora.replaceChildren(new Option('Consultando horarios...', ''));
+
+    if (!manualServicio.value || !manualFecha.value) {
+      manualHora.replaceChildren(new Option('Selecciona servicio y fecha', ''));
+      return;
+    }
+
     try {
       const res = await api.getDisponibilidad({
         fecha: manualFecha.value,
         servicioId: manualServicio.value,
         barberoId: manualBarbero.value,
       });
-      const slots = res.data?.slots || [];
-      if (!slots.length) {
+      const data = res.data;
+      const slots = data?.slots || [];
+
+      if (data?.cerrado || !slots.length) {
         manualHora.replaceChildren(new Option('Sin horarios disponibles', ''));
-        setStatus(manualCitaStatus, res.data?.motivo || 'Sin turnos.', 'warning');
+        setStatus(manualCitaStatus, data?.motivo || 'No hay turnos libres en esa fecha.', 'warning');
         return;
       }
-      manualHora.replaceChildren();
+
+      manualHora.replaceChildren(new Option('Elige una hora...', ''));
+      let prevHoraDisponible = false;
       slots.forEach((s) => {
         manualHora.appendChild(new Option(`${s.hora} (${s.cupos_disponibles} cupos)`, s.hora));
+        if (s.hora === prevHora) {
+          prevHoraDisponible = true;
+        }
       });
-      setStatus(manualCitaStatus, '');
+
+      if (prevHora && prevHoraDisponible) {
+        manualHora.value = prevHora;
+      }
+      manualHora.disabled = false;
+
+      if (prevHora && !prevHoraDisponible) {
+        setStatus(
+          manualCitaStatus,
+          `El horario ${prevHora} ya no está disponible para ese barbero; elige otro.`,
+          'warning'
+        );
+      } else {
+        setStatus(manualCitaStatus, `${slots.length} horarios disponibles.`, 'success');
+      }
     } catch (err) {
+      manualHora.replaceChildren(new Option('Error al cargar horarios', ''));
       setStatus(manualCitaStatus, err.message, 'error');
     }
   }
@@ -631,7 +897,10 @@ document.addEventListener('DOMContentLoaded', () => {
   btnHoyRefrescar.addEventListener('click', loadCitasHoy);
 
   async function openNuevaCitaModal(defaultDate = null) {
-    if (defaultDate) manualFecha.value = defaultDate;
+    manualFecha.value = defaultDate || getNextBusinessDateString();
+    if (!manualServicio.value && manualServicio.options.length > 0) {
+      manualServicio.selectedIndex = 0;
+    }
     nuevaCitaModal.hidden = false;
     document.body.style.overflow = 'hidden';
     await refreshManualSlots();
@@ -674,7 +943,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cliente_telefono: document.getElementById('manual-telefono').value.trim(),
       });
       nuevaCitaForm.reset();
-      manualFecha.value = getTodayDateString();
+      manualFecha.value = getNextBusinessDateString();
       closeNuevaCitaModal();
       setStatus(citasStatus, 'Cita manual registrada correctamente.', 'success');
       setStatus(citasHoyStatus, 'Cita manual registrada correctamente.', 'success');
@@ -706,17 +975,52 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  servicioCreateForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setStatus(nuevoServicioStatus, 'Guardando servicio...', '');
+    try {
+      let imagenUrl = 'img/servicio-corte.jpg';
+      const file = nuevoServicioImgInput.files?.[0];
+      if (file) {
+        setStatus(nuevoServicioStatus, 'Subiendo imagen...', '');
+        const upRes = await api.adminUploadImage(file, authToken);
+        imagenUrl = upRes.data.url;
+      }
+
+      await api.adminRequest('/api/admin/servicios', authToken, {
+        method: 'POST',
+        body: JSON.stringify({
+          nombre: document.getElementById('nuevo-servicio-nombre').value.trim(),
+          duracion_min: Number(document.getElementById('nuevo-servicio-duracion').value),
+          precio: Number(document.getElementById('nuevo-servicio-precio').value),
+          descripcion_corta: document.getElementById('nuevo-servicio-corta').value.trim(),
+          descripcion_detalle: document.getElementById('nuevo-servicio-detalle').value.trim(),
+          imagen_url: imagenUrl,
+        }),
+      });
+
+      servicioCreateForm.reset();
+      nuevoServicioPreview.src = 'img/servicio-corte.jpg';
+      setStatus(nuevoServicioStatus, 'Servicio agregado correctamente y ya visible en la web.', 'success');
+      await loadServiciosAdmin();
+    } catch (err) {
+      handleAuthError(err, nuevoServicioStatus);
+    }
+  });
+
   barberoForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     setStatus(barberoStatus, 'Guardando barbero...', '');
     try {
+      const esp = barberoEspecialidadInput.value.trim();
       await api.adminRequest('/api/admin/barberos', authToken, {
         method: 'POST',
         body: JSON.stringify({
           nombre: document.getElementById('barbero-nombre').value.trim(),
-          especialidad: document.getElementById('barbero-especialidad').value.trim(),
+          especialidad: esp,
         }),
       });
+      especialidadesSet.add(esp);
       barberoForm.reset();
       setStatus(barberoStatus, 'Barbero agregado.', 'success');
       await loadBarberosAdmin();
@@ -727,17 +1031,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
   testimonioForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    setStatus(testimonioStatus, 'Publicando...', '');
+    setStatus(testimonioStatus, 'Publicando testimonio...', '');
     try {
+      let fotoUrl = 'img/testimonio-pedro.jpg';
+      const file = testimonioImgInput.files?.[0];
+      if (file) {
+        setStatus(testimonioStatus, 'Subiendo foto del cliente...', '');
+        const upRes = await api.adminUploadImage(file, authToken);
+        fotoUrl = upRes.data.url;
+      }
+
       await api.adminRequest('/api/admin/testimonios', authToken, {
         method: 'POST',
         body: JSON.stringify({
           cliente_nombre: document.getElementById('testimonio-nombre').value.trim(),
           edad: Number(document.getElementById('testimonio-edad').value),
           comentario: document.getElementById('testimonio-comentario').value.trim(),
+          foto_url: fotoUrl,
         }),
       });
       testimonioForm.reset();
+      testimonioPreview.src = 'img/testimonio-pedro.jpg';
       setStatus(testimonioStatus, 'Testimonio publicado.', 'success');
       await loadTestimoniosAdmin();
     } catch (err) {
