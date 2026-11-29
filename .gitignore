@@ -1,5 +1,7 @@
 # Dependencias de Node.js
 node_modules/
+desktop/node_modules/
+desktop/dist/
 
 # Variables de entorno sensibles (mantener .env.example en el repositorio)
 .env

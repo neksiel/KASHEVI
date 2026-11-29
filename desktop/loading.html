@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kashevi Barbershop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #000000;
+        color: #ffffff;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        text-align: center;
+        padding: 2rem;
+      }
+      .splash {
+        max-width: 420px;
+      }
+      .brand {
+        font-size: 2.3rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        margin: 0;
+      }
+      .sub {
+        font-size: 0.78rem;
+        letter-spacing: 0.4em;
+        color: #bdbdbd;
+        margin: 0.35rem 0 2.2rem;
+      }
+      .spinner {
+        width: 44px;
+        height: 44px;
+        margin: 0 auto 1.25rem;
+        border: 3px solid rgba(240, 232, 161, 0.2);
+        border-top-color: #f0e8a1;
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .msg {
+        color: #f0e8a1;
+        font-size: 0.96rem;
+        margin: 0 0 0.45rem;
+      }
+      .hint {
+        color: #888888;
+        font-size: 0.84rem;
+        line-height: 1.5;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="splash">
+      <h1 class="brand">KASHEVI</h1>
+      <p class="sub">BARBERSHOP</p>
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="msg">Conectando con el sistema en la nube...</p>
+      <p class="hint">
+        Si el servidor gratuito en Render estaba en reposo, el primer encendido puede tardar entre 20 y 40 segundos.
+      </p>
+    </div>
+  </body>
+</html>

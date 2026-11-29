@@ -1,0 +1,53 @@
+{
+  "name": "kashevi-barbershop-desktop",
+  "version": "1.0.0",
+  "description": "Aplicativo de escritorio de Kashevi Barbershop conectado a la nube (Render + TiDB Cloud).",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable nsis",
+    "build:portable": "electron-builder --win portable"
+  },
+  "keywords": [
+    "kashevi",
+    "barbershop",
+    "electron",
+    "citas"
+  ],
+  "author": "Kashevi Barbershop",
+  "license": "ISC",
+  "type": "commonjs",
+  "build": {
+    "appId": "com.kashevi.barbershop",
+    "productName": "Kashevi Barbershop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "loading.html",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "signExecutable": false
+    },
+    "portable": {
+      "artifactName": "Kashevi Barbershop.exe"
+    },
+    "nsis": {
+      "artifactName": "Kashevi Barbershop Instalador.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
