@@ -1,7 +1,7 @@
 const mysql = require('mysql2/promise');
 const config = require('./env');
 
-const pool = mysql.createPool({
+const poolConfig = {
   host: config.db.host,
   port: config.db.port,
   user: config.db.user,
@@ -11,7 +11,16 @@ const pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
   dateStrings: true,
-});
+};
+
+if (config.db.ssl) {
+  poolConfig.ssl = {
+    minVersion: 'TLSv1.2',
+    rejectUnauthorized: true,
+  };
+}
+
+const pool = mysql.createPool(poolConfig);
 
 async function testConnection() {
   const conn = await pool.getConnection();

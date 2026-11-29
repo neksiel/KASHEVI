@@ -8,6 +8,7 @@ const config = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD ?? '',
     database: process.env.DB_NAME || 'kashevi_barbershop',
+    ssl: process.env.DB_SSL === 'true',
   },
   business: {
     name: process.env.BUSINESS_NAME || 'Kashevi Barbershop',
