@@ -3,21 +3,22 @@
 }
 
 .admin-main {
-  padding-block: 2.5rem 4rem;
+  padding-block: 2rem 4rem;
   min-height: calc(100vh - 76px);
 }
 
 .admin-header-actions {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .admin-user-pill {
   font-size: 0.82rem;
-  color: var(--gold-cream);
-  border: 1px solid rgba(240, 232, 161, 0.35);
+  color: var(--accent-text);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
   border-radius: var(--radius-pill);
   padding: 0.35rem 0.85rem;
 }
@@ -45,14 +46,14 @@
 
 .admin-login-box {
   width: min(100%, 440px);
-  margin: 4rem auto;
-  border-color: rgba(240, 232, 161, 0.35);
+  margin: 3.5rem auto;
+  border-color: var(--border-subtle);
 }
 
 .admin-login-box h1 {
   margin: 0 0 0.4rem;
   font-size: 1.4rem;
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 .admin-login-box p {
@@ -86,12 +87,13 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
   transition: all var(--transition);
 }
 
 .admin-tab:hover {
-  color: var(--text-white);
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 .admin-tab.is-active {
@@ -126,7 +128,7 @@
   margin-top: 0.35rem;
   font-size: 1.65rem;
   font-weight: 700;
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 .admin-filters {
@@ -156,12 +158,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
   transition: border-color var(--transition), color var(--transition), background var(--transition);
 }
 
 .btn-sm:hover {
-  border-color: var(--gold-cream);
-  color: var(--gold-cream);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .btn-sm--gold {
@@ -212,7 +215,7 @@
 
 .estado-pendiente {
   background: rgba(240, 232, 161, 0.16);
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 .estado-confirmada {
@@ -230,14 +233,30 @@
   color: var(--status-error);
 }
 
+html[data-theme='light'] .estado-pendiente {
+  background: rgba(168, 134, 24, 0.14);
+  color: #7c6212;
+}
+
+html[data-theme='light'] .estado-completada {
+  background: rgba(29, 78, 216, 0.12);
+  color: #1d4ed8;
+}
+
 .estado-select,
 .inline-input {
+  width: 100%;
   background: var(--bg-black);
   color: var(--text-white);
   border: 1px solid var(--border-subtle);
   border-radius: 6px;
-  padding: 0.42rem 0.6rem;
-  font-size: 0.84rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.86rem;
+}
+
+.estado-select {
+  width: auto;
+  min-width: 120px;
 }
 
 .inline-input--sm {
@@ -286,7 +305,7 @@
 }
 
 .btn-danger-sm {
-  padding: 0.38rem 0.78rem;
+  padding: 0.42rem 0.82rem;
   border-radius: 6px;
   border: 1px solid rgba(255, 107, 107, 0.45);
   background: transparent;
@@ -335,7 +354,7 @@
   height: 68px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1.5px solid rgba(240, 232, 161, 0.45);
+  border: 1.5px solid var(--accent-text);
   background: var(--bg-black);
 }
 
@@ -352,6 +371,7 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  flex-wrap: wrap;
 }
 
 .specialty-chips {
@@ -364,7 +384,7 @@
   padding: 0.34rem 0.72rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--surface-soft);
   color: var(--text-muted);
   font-size: 0.78rem;
   cursor: pointer;
@@ -373,9 +393,9 @@
 
 .specialty-chip:hover,
 .specialty-chip.is-selected {
-  border-color: var(--gold-cream);
-  color: var(--gold-cream);
-  background: rgba(240, 232, 161, 0.12);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
+  background: rgba(240, 232, 161, 0.14);
 }
 
 .inline-add-row {
@@ -413,7 +433,7 @@ textarea.field-control {
 
 @media (max-width: 980px) {
   .admin-kpis {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
   .admin-split,
   .service-edit-card__top,
@@ -421,5 +441,146 @@ textarea.field-control {
   .barbero-edit-card,
   .admin-form-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-main {
+    padding-block: 1.25rem 3rem;
+  }
+
+  .site-header .nav-bar {
+    flex-wrap: wrap;
+    padding-block: 0.7rem;
+    gap: 0.75rem;
+  }
+
+  .admin-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .admin-header-actions .btn-sm {
+    height: 36px;
+    padding: 0 0.75rem;
+    font-size: 0.74rem;
+  }
+
+  .admin-card {
+    padding: 1rem;
+  }
+
+  /* Pestañas desplazables en móvil sin apilar en múltiples filas */
+  .admin-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 0.75rem;
+  }
+
+  .admin-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-tab {
+    flex: 0 0 auto;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.76rem;
+  }
+
+  .admin-kpis {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .admin-kpis .kpi-card:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-filters .field-group {
+    min-width: 100%;
+  }
+
+  .admin-filters .btn-sm {
+    width: 100%;
+  }
+
+  /* Convierte la tabla de citas en tarjetas apiladas en celular (sin scroll horizontal) */
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.95rem;
+    margin-bottom: 0.85rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--bg-card);
+  }
+
+  .admin-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px dashed var(--border-subtle);
+    text-align: right;
+    word-break: break-word;
+  }
+
+  .admin-table td:last-child {
+    border-bottom: none;
+    padding-top: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .admin-table td[colspan]::before {
+    display: none;
+  }
+
+  .admin-table td[colspan] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .inline-add-row {
+    flex-direction: column;
+  }
+
+  .barbero-edit-actions,
+  .service-edit-card__footer {
+    width: 100%;
+  }
+
+  .barbero-edit-actions .btn-sm,
+  .barbero-edit-actions .btn-danger-sm {
+    flex: 1;
   }
 }

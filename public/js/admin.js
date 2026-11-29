@@ -250,13 +250,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const tr = document.createElement('tr');
 
       const tdCodigo = document.createElement('td');
+      tdCodigo.dataset.label = 'Código';
       tdCodigo.textContent = cita.codigo_reserva;
 
       const tdFechaHora = document.createElement('td');
+      tdFechaHora.dataset.label = showDate ? 'Fecha / Hora' : 'Hora';
       const horario = `${cita.hora_inicio.slice(0, 5)} - ${cita.hora_fin.slice(0, 5)}`;
       tdFechaHora.textContent = showDate ? `${cita.fecha} · ${horario}` : horario;
 
       const tdCliente = document.createElement('td');
+      tdCliente.dataset.label = 'Cliente';
+      const clienteWrap = document.createElement('div');
       const nombreDiv = document.createElement('div');
       nombreDiv.textContent = cita.cliente_nombre;
       const digits = String(cita.cliente_telefono || '').replace(/\D/g, '');
@@ -265,24 +269,29 @@ document.addEventListener('DOMContentLoaded', () => {
       telLink.href = `https://wa.me/${waDigits}`;
       telLink.target = '_blank';
       telLink.rel = 'noopener noreferrer';
-      telLink.style.color = 'var(--gold-cream)';
+      telLink.style.color = 'var(--accent-text)';
       telLink.style.fontSize = '0.82rem';
       telLink.textContent = `WhatsApp: ${cita.cliente_telefono}`;
-      tdCliente.append(nombreDiv, telLink);
+      clienteWrap.append(nombreDiv, telLink);
+      tdCliente.appendChild(clienteWrap);
 
       const tdServicio = document.createElement('td');
+      tdServicio.dataset.label = 'Servicio';
       tdServicio.textContent = `${cita.servicio_nombre} (S/ ${Number(cita.precio).toFixed(2)})`;
 
       const tdBarbero = document.createElement('td');
+      tdBarbero.dataset.label = 'Barbero';
       tdBarbero.textContent = cita.barbero_nombre;
 
       const tdEstado = document.createElement('td');
+      tdEstado.dataset.label = 'Estado';
       const badge = document.createElement('span');
       badge.className = `estado-badge estado-${cita.estado}`;
       badge.textContent = cita.estado;
       tdEstado.appendChild(badge);
 
       const tdAccion = document.createElement('td');
+      tdAccion.dataset.label = 'Acciones';
       const actionWrap = document.createElement('div');
       actionWrap.style.display = 'flex';
       actionWrap.style.gap = '0.45rem';

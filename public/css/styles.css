@@ -68,9 +68,9 @@ select {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(0, 0, 0, 0.92);
+  background: var(--header-bg);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .nav-bar {
@@ -78,7 +78,37 @@ select {
   align-items: center;
   justify-content: space-between;
   min-height: 76px;
-  gap: 1.5rem;
+  gap: 1rem;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  height: 38px;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-soft);
+  color: var(--text-white);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--transition), color var(--transition), background var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-text);
+  color: var(--accent-text);
 }
 
 .brand-logo {
@@ -134,7 +164,11 @@ select {
 
 .nav-links a:hover,
 .nav-links a.is-active {
-  color: var(--gold-cream);
+  color: var(--accent-text);
+}
+
+.nav-links a::after {
+  background: var(--accent-text);
 }
 
 .nav-links a:hover::after,
@@ -200,7 +234,7 @@ select {
   font-size: clamp(2.35rem, 6vw, 4.35rem);
   line-height: 1.16;
   letter-spacing: 0.02em;
-  color: var(--text-white);
+  color: #ffffff;
 }
 
 .hero__line-1 {
@@ -250,8 +284,8 @@ select {
   justify-content: center;
   padding: 0.85rem 1.8rem;
   border-radius: var(--radius-pill);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  color: var(--text-white);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
   font-size: 0.88rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -410,7 +444,7 @@ select {
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.14);
+  border: 2px solid var(--border-subtle);
   transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
@@ -447,9 +481,9 @@ select {
 }
 
 .servicio-card__btn:hover {
-  color: var(--gold-cream);
-  border-color: rgba(240, 232, 161, 0.45);
-  background: rgba(240, 232, 161, 0.06);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+  background: var(--surface-soft);
 }
 
 .servicios-banner-title {
@@ -629,8 +663,8 @@ select {
 }
 
 .carousel-arrow:hover {
-  border-color: var(--gold-cream);
-  color: var(--gold-cream);
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   transform: scale(1.06);
 }
 
@@ -701,7 +735,7 @@ select {
 }
 
 .mirror-meta a:hover {
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 /* ==========================================================================
@@ -726,7 +760,7 @@ select {
   overflow: hidden;
   /* Silueta orgánica fiel al mockup PDF */
   border-radius: 56% 44% 62% 38% / 44% 58% 42% 56%;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border-subtle);
 }
 
 .agenda-artwork__mask img {
@@ -802,7 +836,7 @@ select {
 }
 
 input[type='date'].field-control::-webkit-calendar-picker-indicator {
-  filter: invert(1);
+  filter: var(--date-icon-filter);
   cursor: pointer;
 }
 
@@ -892,7 +926,7 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--modal-backdrop-bg);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
@@ -908,11 +942,11 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   width: min(100%, 580px);
   max-height: calc(100vh - 2.5rem);
   background: var(--bg-elevated);
-  border: 1px solid rgba(240, 232, 161, 0.35);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow-x: hidden;
   overflow-y: auto;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
 }
 
 .modal-dialog__media {
@@ -933,9 +967,9 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   background: rgba(0, 0, 0, 0.72);
-  color: var(--text-white);
+  color: #ffffff;
   font-size: 1.2rem;
   cursor: pointer;
 }
@@ -949,7 +983,7 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   font-size: 1.35rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 .modal-dialog__badges {
@@ -963,7 +997,7 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   padding: 0.32rem 0.8rem;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--surface-soft);
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -999,7 +1033,7 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
 }
 
 .footer-admin-link:hover {
-  color: var(--gold-cream);
+  color: var(--accent-text);
 }
 
 /* ==========================================================================
@@ -1039,7 +1073,7 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
     top: 76px;
     left: 0;
     right: 0;
-    background: rgba(0, 0, 0, 0.97);
+    background: var(--mobile-nav-bg);
     border-bottom: 1px solid var(--border-subtle);
     flex-direction: column;
     padding: 1.25rem;
@@ -1057,6 +1091,18 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
     grid-template-columns: 1fr;
   }
 
+  .nosotros-photo-frame img {
+    min-height: 260px;
+  }
+
+  .agenda-artwork__mask {
+    max-width: 260px;
+  }
+
+  .btn-outline-submit {
+    width: 100%;
+  }
+
   .hero__line-1,
   .hero__line-2 {
     transform: none;
@@ -1065,5 +1111,50 @@ input[type='date'].field-control::-webkit-calendar-picker-indicator {
   .servicios-banner-title {
     text-align: center;
     letter-spacing: 0.2em;
+  }
+
+  .carousel-arrow {
+    width: 38px;
+    height: 38px;
+    font-size: 1.05rem;
+  }
+
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .modal-dialog__body {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    width: min(100% - 1.5rem, var(--container-max));
+  }
+
+  .brand-logo__main {
+    font-size: 1.22rem;
+  }
+
+  .brand-logo__sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.26em;
+  }
+
+  .theme-toggle {
+    padding: 0 0.65rem;
+    height: 34px;
+    font-size: 0.72rem;
+  }
+
+  .ritual-wordmark {
+    font-size: clamp(1.35rem, 7.5vw, 2rem);
+    padding-inline: 0.25rem;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    text-align: center;
   }
 }

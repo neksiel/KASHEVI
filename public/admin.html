@@ -13,6 +13,13 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/styles.css" />
     <link rel="stylesheet" href="css/admin.css" />
+    <script>
+      try {
+        if (localStorage.getItem('kashevi_theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <header class="site-header">
@@ -23,6 +30,16 @@
         </a>
 
         <div class="admin-header-actions">
+          <button
+            type="button"
+            class="theme-toggle"
+            data-theme-toggle
+            aria-pressed="false"
+            aria-label="Cambiar a modo claro"
+          >
+            <span class="theme-toggle__icon" aria-hidden="true">☀</span>
+            <span class="theme-toggle__text">Claro</span>
+          </button>
           <span class="admin-user-pill" id="admin-user-badge" hidden></span>
           <a href="index.html" class="btn-sm">← Ver sitio público</a>
           <button type="button" class="btn-sm" id="admin-logout-btn" hidden>
@@ -487,6 +504,7 @@
       </div>
     </div>
 
+    <script type="module" src="js/theme.js"></script>
     <script type="module" src="js/admin.js"></script>
   </body>
 </html>
