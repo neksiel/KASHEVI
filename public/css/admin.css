@@ -24,7 +24,7 @@
 }
 
 .admin-card {
-  background: var(--bg-elevated);
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 1.5rem;
@@ -41,7 +41,10 @@
 
 .admin-card__head h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
 }
 
 .admin-login-box {
@@ -52,13 +55,15 @@
 
 .admin-login-box h1 {
   margin: 0 0 0.4rem;
-  font-size: 1.4rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
   color: var(--accent-text);
 }
 
 .admin-login-box p {
   margin: 0 0 1.4rem;
-  color: var(--text-muted);
+  color: var(--accent-text);
   font-size: 0.92rem;
 }
 
@@ -109,7 +114,7 @@
 }
 
 .kpi-card {
-  background: var(--bg-card);
+  background: var(--bg-black);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 1rem 1.15rem;
@@ -214,33 +219,26 @@
 }
 
 .estado-pendiente {
-  background: rgba(240, 232, 161, 0.16);
+  background: rgba(132, 132, 132, 0.24);
   color: var(--accent-text);
+  border: 1px solid var(--border-subtle);
 }
 
 .estado-confirmada {
-  background: rgba(92, 214, 141, 0.16);
-  color: var(--status-success);
+  background: var(--accent-text);
+  color: var(--gold-ink);
 }
 
 .estado-completada {
-  background: rgba(120, 175, 255, 0.16);
-  color: #8cc2ff;
+  background: var(--text-muted);
+  color: var(--gold-ink);
 }
 
 .estado-cancelada {
-  background: rgba(255, 107, 107, 0.16);
-  color: var(--status-error);
-}
-
-html[data-theme='light'] .estado-pendiente {
-  background: rgba(168, 134, 24, 0.14);
-  color: #7c6212;
-}
-
-html[data-theme='light'] .estado-completada {
-  background: rgba(29, 78, 216, 0.12);
-  color: #1d4ed8;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px dashed var(--border-subtle);
+  text-decoration: line-through;
 }
 
 .estado-select,
@@ -299,7 +297,7 @@ html[data-theme='light'] .estado-completada {
   gap: 1rem;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
-  background: var(--bg-card);
+  background: var(--bg-black);
   border: 1px solid var(--border-subtle);
   flex-wrap: wrap;
 }
@@ -307,15 +305,18 @@ html[data-theme='light'] .estado-completada {
 .btn-danger-sm {
   padding: 0.42rem 0.82rem;
   border-radius: 6px;
-  border: 1px solid rgba(255, 107, 107, 0.45);
+  border: 1px solid var(--accent-text);
   background: transparent;
-  color: var(--status-error);
+  color: var(--accent-text);
   cursor: pointer;
   font-size: 0.8rem;
+  font-weight: 600;
+  transition: background var(--transition), color var(--transition);
 }
 
 .btn-danger-sm:hover {
-  background: rgba(255, 107, 107, 0.14);
+  background: var(--accent-text);
+  color: var(--gold-ink);
 }
 
 .service-edit-card {
@@ -323,7 +324,7 @@ html[data-theme='light'] .estado-completada {
   flex-direction: column;
   gap: 0.9rem;
   padding: 1.15rem;
-  background: var(--bg-card);
+  background: var(--bg-black);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
@@ -394,8 +395,8 @@ html[data-theme='light'] .estado-completada {
 .specialty-chip:hover,
 .specialty-chip.is-selected {
   border-color: var(--accent-text);
-  color: var(--accent-text);
-  background: rgba(240, 232, 161, 0.14);
+  color: var(--gold-ink);
+  background: var(--accent-text);
 }
 
 .inline-add-row {
@@ -413,7 +414,7 @@ html[data-theme='light'] .estado-completada {
   gap: 0.75rem;
   align-items: end;
   padding: 0.95rem 1rem;
-  background: var(--bg-card);
+  background: var(--bg-black);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
 }
@@ -530,7 +531,7 @@ textarea.field-control {
     margin-bottom: 0.85rem;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-sm);
-    background: var(--bg-card);
+    background: var(--bg-black);
   }
 
   .admin-table td {
